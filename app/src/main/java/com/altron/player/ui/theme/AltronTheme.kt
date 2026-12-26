@@ -50,6 +50,13 @@ val AltronTypography = Typography(
 
 object AltronColors {
     val AccentCyan = Color(0xFF03DAC6)
+    val PrimaryText = Color(0xFFFFFFFF)
+    val SecondaryText = Color(0xFFB0B0B6)
+    val AccentIndigo = Color(0xFF5C6BC0)
+    val BadgeCyanBg = Color(0xFF1A7A75)
+    val BadgeCyanText = Color(0xFF80F0EA)
+    val BadgePurpleBg = Color(0xFF5D4037)
+    val BadgePurpleText = Color(0xFFD7CCC8)
     val ScreenBackgroundBrush = Brush.verticalGradient(
         colors = listOf(
             Color(0xFF1E1E24),
