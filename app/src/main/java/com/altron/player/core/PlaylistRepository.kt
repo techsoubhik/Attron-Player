@@ -6,7 +6,7 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
 
     val allPlaylists: Flow<List<Playlist>> = playlistDao.getAllPlaylists()
 
-    suspend fun createPlaylist(name: String, description: String): Long {
+    suspend fun createPlaylist(name: String, description: String = ""): Long {
         val playlist = Playlist(
             name = name,
             description = description
@@ -22,7 +22,7 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
         return playlistDao.getItemsForPlaylist(playlistId)
     }
 
-    suspend fun addMediaToPlaylist(playlistId: Long, mediaUri: String, title: String) {
+    suspend fun addMediaToPlaylist(playlistId: Long, mediaUri: String, title: String = "") {
         val item = PlaylistItem(
             playlistId = playlistId,
             mediaUri = mediaUri,
