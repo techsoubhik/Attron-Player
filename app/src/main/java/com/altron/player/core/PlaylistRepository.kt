@@ -4,29 +4,34 @@ import kotlinx.coroutines.flow.Flow
 
 class PlaylistRepository(private val playlistDao: PlaylistDao) {
 
-    suspend fun createPlaylist(name: String): Long {
-        val entity = PlaylistEntity(name = name)
-        return playlistDao.createPlaylist(entity)
+    val allPlaylists: Flow<List<Playlist>> = playlistDao.getAllPlaylists()
+
+    suspend fun createPlaylist(name: String, description: String): Long {
+        val playlist = Playlist(
+            name = name,
+            description = description
+        )
+        return playlistDao.insertPlaylist(playlist)
     }
 
-    suspend fun deletePlaylist(playlist: PlaylistEntity) {
+    suspend fun deletePlaylist(playlist: Playlist) {
         playlistDao.deletePlaylist(playlist)
     }
 
-    fun getAllPlaylists(): Flow<List<PlaylistEntity>> {
-        return playlistDao.getAllPlaylists()
+    fun getItemsForPlaylist(playlistId: Long): Flow<List<PlaylistItem>> {
+        return playlistDao.getItemsForPlaylist(playlistId)
     }
 
-    suspend fun addMediaToPlaylist(playlistId: Long, mediaUri: String) {
-        val crossRef = PlaylistCrossRef(playlistId = playlistId, mediaUri = mediaUri)
-        playlistDao.addMediaToPlaylist(crossRef)
+    suspend fun addMediaToPlaylist(playlistId: Long, mediaUri: String, title: String) {
+        val item = PlaylistItem(
+            playlistId = playlistId,
+            mediaUri = mediaUri,
+            title = title
+        )
+        playlistDao.insertPlaylistItem(item)
     }
 
     suspend fun removeMediaFromPlaylist(playlistId: Long, mediaUri: String) {
-        playlistDao.removeMediaFromPlaylist(playlistId, mediaUri)
-    }
-
-    fun getMediaUrisForPlaylist(playlistId: Long): Flow<List<String>> {
-        return playlistDao.getMediaUrisForPlaylist(playlistId)
+        playlistDao.removeItemFromPlaylist(playlistId, mediaUri)
     }
 }
