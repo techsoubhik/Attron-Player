@@ -77,19 +77,19 @@ fun VideoPlayerScreen(
     subtitleMeta: String,
     brightnessLevel: Float,
     volumeLevel: Float,
-    onBrightnessChange: (Float) -> Unit,
-    onVolumeChange: (Float) -> Unit,
-    onBackClick: () -> Unit,
-    onPipClick: () -> Unit,
-    onSubtitleClick: () -> Unit,
-    onAudioTrackClick: () -> Unit,
-    onPlayPauseClick: () -> Unit,
-    onSeekTo: (Long) -> Unit,
-    onSeekBy: (Long) -> Unit,
-    onCycleSpeed: () -> Unit,
-    onCycleResize: () -> Unit,
-    onRotateClick: () -> Unit,
-    onNextClick: () -> Unit,
+    onBrightnessChange: (Float) -&gt; Unit,
+    onVolumeChange: (Float) -&gt; Unit,
+    onBackClick: () -&gt; Unit,
+    onPipClick: () -&gt; Unit,
+    onSubtitleClick: () -&gt; Unit,
+    onAudioTrackClick: () -&gt; Unit,
+    onPlayPauseClick: () -&gt; Unit,
+    onSeekTo: (Long) -&gt; Unit,
+    onSeekBy: (Long) -&gt; Unit,
+    onCycleSpeed: () -&gt; Unit,
+    onCycleResize: () -&gt; Unit,
+    onRotateClick: () -&gt; Unit,
+    onNextClick: () -&gt; Unit,
     modifier: Modifier = Modifier
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
@@ -102,30 +102,30 @@ fun VideoPlayerScreen(
             .pointerInput(isLocked) {
                 detectTapGestures(
                     onTap = { controlsVisible = !controlsVisible },
-                    onDoubleTap = { offset ->
+                    onDoubleTap = { offset -&gt;
                         if (!isLocked) {
-                            if (offset.x < size.width / 2f) onSeekBy(-10_000L) else onSeekBy(10_000L)
+                            if (offset.x &lt; size.width / 2f) onSeekBy(-10_000L) else onSeekBy(10_000L)
                         }
                     }
                 )
             }
     ) {
         AndroidView(
-            factory = { ctx ->
+            factory = { ctx -&gt;
                 PlayerView(ctx).apply {
                     this.player = player
                     useController = false
                     keepScreenOn = true
                 }
             },
-            update = { view ->
+            update = { view -&gt;
                 view.player = player
                 view.resizeMode = when (playbackState.resizeMode) {
-                    PlayerResizeMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    PlayerResizeMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                    PlayerResizeMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                    PlayerResizeMode.FIXED_WIDTH -> AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH
-                    PlayerResizeMode.FIXED_HEIGHT -> AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT
+                    PlayerResizeMode.FIT -&gt; AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    PlayerResizeMode.FILL -&gt; AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    PlayerResizeMode.ZOOM -&gt; AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    PlayerResizeMode.FIXED_WIDTH -&gt; AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH
+                    PlayerResizeMode.FIXED_HEIGHT -&gt; AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT
                 }
             },
             modifier = Modifier.fillMaxSize()
@@ -138,7 +138,7 @@ fun VideoPlayerScreen(
                         .weight(1f)
                         .fillMaxHeight()
                         .pointerInput(brightnessLevel) {
-                            detectVerticalDragGestures { _, dragAmount ->
+                            detectVerticalDragGestures { _, dragAmount -&gt;
                                 val delta = -dragAmount / size.height.toFloat()
                                 onBrightnessChange((brightnessLevel + delta).coerceIn(0.05f, 1f))
                             }
@@ -149,7 +149,7 @@ fun VideoPlayerScreen(
                         .weight(1f)
                         .fillMaxHeight()
                         .pointerInput(volumeLevel) {
-                            detectVerticalDragGestures { _, dragAmount ->
+                            detectVerticalDragGestures { _, dragAmount -&gt;
                                 val delta = -dragAmount / size.height.toFloat()
                                 onVolumeChange((volumeLevel + delta).coerceIn(0f, 1f))
                             }
@@ -171,26 +171,19 @@ fun VideoPlayerScreen(
                         .padding(24.dp),
                     contentAlignment = Alignment.BottomStart
                 ) {
-                    Row(
+                    Box(
                         modifier = Modifier
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(AltronColors.PlayerDockSurface)
-                            .clickable { isLocked = false }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .background(Color.Black.copy(alpha = 0.5f))
+                            .clickable { isLocked = false },
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.LockOpen,
-                            contentDescription = "Unlock screen",
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = "Unlock",
                             tint = AltronColors.PrimaryText,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Unlock",
-                            color = AltronColors.PrimaryText,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }
@@ -198,83 +191,176 @@ fun VideoPlayerScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 18.dp)
+                        .background(Color.Black.copy(alpha = 0.4f))
                 ) {
-                    PlayerTopGlassBar(
-                        title = playbackState.currentTitle.ifBlank { "Now Playing" },
-                        meta = subtitleMeta,
-                        onBackClick = onBackClick,
-                        onPipClick = onPipClick,
-                        onSubtitleClick = onSubtitleClick,
-                        onAudioTrackClick = onAudioTrackClick,
-                        modifier = Modifier.align(Alignment.TopCenter)
-                    )
-
-                    VerticalGlassMeter(
-                        icon = Icons.Rounded.WbSunny,
-                        value = brightnessLevel,
-                        accentColor = AltronColors.AccentCyan,
-                        contentDescription = "Brightness",
-                        modifier = Modifier.align(Alignment.CenterStart)
-                    )
-
-                    Row(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalArrangement = Arrangement.spacedBy(22.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        SeekCircleGlassButton(
-                            icon = Icons.Rounded.Replay10,
-                            label = "-10s",
-                            onClick = { onSeekBy(-10_000L) }
-                        )
-
-                        Box(
+                        // Top Bar
+                        Row(
                             modifier = Modifier
-                                .size(76.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xEBEEF2FF))
-                                .border(2.dp, Color.White, CircleShape)
-                                .clickable(onClick = onPlayPauseClick),
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = if (playbackState.isPlaying) {
-                                    Icons.Rounded.Pause
-                                } else {
-                                    Icons.Rounded.PlayArrow
-                                },
-                                contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
-                                tint = AltronColors.PrimaryText,
-                                modifier = Modifier.size(36.dp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.5f))
+                                        .clickable(onClick = onBackClick),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ArrowBackIosNew,
+                                        contentDescription = "Back",
+                                        tint = AltronColors.PrimaryText,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = playbackState.videoTitle ?: "",
+                                    color = AltronColors.PrimaryText,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, false)
+                                )
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TopActionIcon(
+                                    icon = Icons.Rounded.PictureInPictureAlt,
+                                    label = "PiP",
+                                    onClick = onPipClick
+                                )
+                                Spacer(modifier = Modifier.width(16.dp))
+                                TopActionIcon(
+                                    icon = Icons.Rounded.ClosedCaption,
+                                    label = "Subtitles",
+                                    onClick = onSubtitleClick
+                                )
+                                Spacer(modifier = Modifier.width(16.dp))
+                                TopActionIcon(
+                                    icon = Icons.Rounded.GraphicEq,
+                                    label = "Audio Track",
+                                    onClick = onAudioTrackClick
+                                )
+                            }
+                        }
+
+                        // Center Controls (Play/Pause, Seek)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CenterActionIcon(
+                                icon = Icons.Rounded.Replay10,
+                                label = "Rewind 10s",
+                                onClick = { onSeekBy(-10_000L) }
+                            )
+                            Spacer(modifier = Modifier.width(48.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.Black.copy(alpha = 0.5f))
+                                    .clickable(onClick = onPlayPauseClick),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (playbackState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                    contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
+                                    tint = AltronColors.PrimaryText,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(48.dp))
+                            CenterActionIcon(
+                                icon = Icons.Rounded.Forward10,
+                                label = "Forward 10s",
+                                onClick = { onSeekBy(10_000L) }
                             )
                         }
 
-                        SeekCircleGlassButton(
-                            icon = Icons.Rounded.Forward10,
-                            label = "+10s",
-                            onClick = { onSeekBy(10_000L) }
-                        )
+                        // Bottom Bar
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            // Time Slider &amp; Timestamps
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = formatDuration(playbackState.currentPosition),
+                                    color = AltronColors.PrimaryText,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Slider(
+                                    value = playbackState.currentPosition.toFloat(),
+                                    onValueChange = { onSeekTo(it.toLong()) },
+                                    valueRange = 0f..(playbackState.duration.coerceAtLeast(1L).toFloat()),
+                                    colors = SliderDefaults.colors(
+                                        thumbColor = AltronColors.PrimaryText,
+                                        activeTrackColor = AltronColors.PrimaryText,
+                                        inactiveTrackColor = AltronColors.PrimaryText.copy(alpha = 0.3f)
+                                    ),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = formatDuration(playbackState.duration),
+                                    color = AltronColors.PrimaryText,
+                                    fontSize = 12.sp
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            // Bottom Actions Row
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                DockActionItem(
+                                    icon = Icons.Rounded.LockOpen,
+                                    label = "Lock",
+                                    onClick = { isLocked = true }
+                                )
+                                DockTextActionItem(
+                                    topText = String.format(Locale.US, "%.1fx", playbackState.playbackSpeed),
+                                    label = "Speed",
+                                    onClick = onCycleSpeed
+                                )
+                                DockActionItem(
+                                    icon = Icons.Rounded.AspectRatio,
+                                    label = "Resize",
+                                    onClick = onCycleResize
+                                )
+                                DockActionItem(
+                                    icon = Icons.Rounded.ScreenRotation,
+                                    label = "Rotate",
+                                    onClick = onRotateClick
+                                )
+                                DockActionItem(
+                                    icon = Icons.Rounded.SkipNext,
+                                    label = "Next",
+                                    onClick = onNextClick
+                                )
+                            }
+                        }
                     }
-
-                    VerticalGlassMeter(
-                        icon = Icons.Rounded.VolumeUp,
-                        value = volumeLevel,
-                        accentColor = Color.White,
-                        contentDescription = "Volume",
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    )
-
-                    PlayerBottomGlassDock(
-                        playbackState = playbackState,
-                        onSeekTo = onSeekTo,
-                        onLockClick = { isLocked = true },
-                        onCycleSpeed = onCycleSpeed,
-                        onCycleResize = onCycleResize,
-                        onRotateClick = onRotateClick,
-                        onNextClick = onNextClick,
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    )
                 }
             }
         }
@@ -282,242 +368,48 @@ fun VideoPlayerScreen(
 }
 
 @Composable
-private fun PlayerTopGlassBar(
-    title: String,
-    meta: String,
-    onBackClick: () -> Unit,
-    onPipClick: () -> Unit,
-    onSubtitleClick: () -> Unit,
-    onAudioTrackClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(AltronColors.PlayerGlassDark)
-            .border(1.dp, AltronColors.PlayerGlassBorder, RoundedCornerShape(28.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SmallWhiteCircleButton(
-            icon = Icons.Rounded.ArrowBackIosNew,
-            contentDescription = "Back",
-            onClick = onBackClick
-        )
-
-        Spacer(modifier = Modifier.width(10.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                color = Color.White,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (meta.isNotBlank()) {
-                Text(
-                    text = meta,
-                    color = Color(0xCCFFFFFF),
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-        SmallWhiteCircleButton(Icons.Rounded.PictureInPictureAlt, "Picture in Picture", onPipClick)
-        Spacer(modifier = Modifier.width(6.dp))
-        SmallWhiteCircleButton(Icons.Rounded.ClosedCaption, "Subtitles", onSubtitleClick)
-        Spacer(modifier = Modifier.width(6.dp))
-        SmallWhiteCircleButton(Icons.Rounded.GraphicEq, "Audio tracks", onAudioTrackClick)
-    }
-}
-
-@Composable
-private fun SmallWhiteCircleButton(
+private fun TopActionIcon(
     icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit
+    label: String,
+    onClick: () -&gt; Unit
 ) {
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(40.dp)
             .clip(CircleShape)
-            .background(Color(0xEBFFFFFF))
+            .background(Color.Black.copy(alpha = 0.5f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = label,
             tint = AltronColors.PrimaryText,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(20.dp)
         )
     }
 }
 
 @Composable
-private fun SeekCircleGlassButton(
+private fun CenterActionIcon(
     icon: ImageVector,
     label: String,
-    onClick: () -> Unit
+    onClick: () -&gt; Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
-            .size(58.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .background(AltronColors.PlayerGlassDark)
-            .border(1.dp, AltronColors.PlayerGlassBorder, CircleShape)
+            .background(Color.Black.copy(alpha = 0.5f))
             .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = Color.White,
-            modifier = Modifier.size(22.dp)
+            tint = AltronColors.PrimaryText,
+            modifier = Modifier.size(24.dp)
         )
-        Text(
-            text = label,
-            color = Color.White,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-@Composable
-private fun VerticalGlassMeter(
-    icon: ImageVector,
-    value: Float,
-    accentColor: Color,
-    contentDescription: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .width(34.dp)
-            .height(210.dp)
-            .clip(RoundedCornerShape(17.dp))
-            .background(AltronColors.PlayerGlassDark)
-            .border(1.dp, AltronColors.PlayerGlassBorder, RoundedCornerShape(17.dp))
-            .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Box(
-            modifier = Modifier
-                .width(6.dp)
-                .weight(1f)
-                .clip(CircleShape)
-                .background(Color(0x44FFFFFF)),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(value.coerceIn(0.05f, 1f))
-                    .clip(CircleShape)
-                    .background(accentColor)
-            )
-        }
-    }
-}
-
-@Composable
-private fun PlayerBottomGlassDock(
-    playbackState: PlaybackState,
-    onSeekTo: (Long) -> Unit,
-    onLockClick: () -> Unit,
-    onCycleSpeed: () -> Unit,
-    onCycleResize: () -> Unit,
-    onRotateClick: () -> Unit,
-    onNextClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val duration = playbackState.durationMs.coerceAtLeast(1L)
-    var sliderDragPos by remember { mutableFloatStateOf(-1f) }
-    val currentRatio = if (sliderDragPos >= 0f) {
-        sliderDragPos
-    } else {
-        (playbackState.currentPositionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-    }
-    val remainingMs = (playbackState.durationMs - playbackState.currentPositionMs).coerceAtLeast(0L)
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(AltronColors.PlayerDockSurface)
-            .border(1.dp, Color.White, RoundedCornerShape(24.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Slider(
-            value = currentRatio,
-            onValueChange = { sliderDragPos = it },
-            onValueChangeFinished = {
-                if (sliderDragPos >= 0f) {
-                    onSeekTo((sliderDragPos * duration).toLong())
-                    sliderDragPos = -1f
-                }
-            },
-            colors = SliderDefaults.colors(
-                thumbColor = AltronColors.AccentIndigo,
-                activeTrackColor = AltronColors.AccentIndigo,
-                inactiveTrackColor = Color(0xFFD2D6E8)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = formatDuration(playbackState.currentPositionMs),
-                color = AltronColors.PrimaryText,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "${formatDuration(playbackState.durationMs)}   -${formatDuration(remainingMs)}",
-                color = AltronColors.SecondaryText,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            DockActionItem(Icons.Rounded.Lock, "Lock", onLockClick)
-            DockTextActionItem(
-                topText = String.format(Locale.US, "%.1fx", playbackState.playbackSpeed),
-                label = "Speed",
-                onClick = onCycleSpeed
-            )
-            DockActionItem(Icons.Rounded.AspectRatio, "Resize", onCycleResize)
-            DockActionItem(Icons.Rounded.ScreenRotation, "Rotate", onRotateClick)
-            DockActionItem(Icons.Rounded.SkipNext, "Next", onNextClick)
-        }
     }
 }
 
@@ -525,7 +417,7 @@ private fun PlayerBottomGlassDock(
 private fun DockActionItem(
     icon: ImageVector,
     label: String,
-    onClick: () -> Unit
+    onClick: () -&gt; Unit
 ) {
     Column(
         modifier = Modifier
@@ -554,7 +446,7 @@ private fun DockActionItem(
 private fun DockTextActionItem(
     topText: String,
     label: String,
-    onClick: () -> Unit
+    onClick: () -&gt; Unit
 ) {
     Column(
         modifier = Modifier
@@ -578,3 +470,16 @@ private fun DockTextActionItem(
         )
     }
 }
+
+private fun formatDuration(ms: Long): String {
+    val totalSeconds = ms / 1000
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours &gt; 0) {
+        String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.US, "%d:%02d", minutes, seconds)
+    }
+}
+
