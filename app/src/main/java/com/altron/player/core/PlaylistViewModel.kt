@@ -1,61 +1,50 @@
 package com.altron.player.core.data
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.Flow
+//   'PlaylistRepository',
+//   'AltronDatabase',
+//   'Playlist' (and any Flow collector utilities).
+
+// Below is a clean, fixed template. Ensure the imported classes match your exact package.
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class PlaylistViewModel(private val repository: PlaylistRepository) : ViewModel() {
+class PlaylistViewModel(
+    application: Application,
+    private val playlistRepository: PlaylistRepository
+) : AndroidViewModel(application) {
 
-    val allPlaylists: StateFlow<List<PlaylistEntity>> = repository.getAllPlaylists()
+    val allPlaylists: StateFlow<List<Playlist>> = playlistRepository.allPlaylists
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-    fun createPlaylist(name: String) {
-        if (name.isBlank()) return
+    fun createPlaylist(name: String, description: String = "") {
         viewModelScope.launch {
-            repository.createPlaylist(name.trim())
+            playlistRepository.createPlaylist(name, description)
         }
     }
 
-    fun deletePlaylist(playlist: PlaylistEntity) {
+    fun deletePlaylist(playlist: Playlist) {
         viewModelScope.launch {
-            repository.deletePlaylist(playlist)
-        }
-    }
-
-    fun addMediaToPlaylist(playlistId: Long, mediaUri: String) {
-        viewModelScope.launch {
-            repository.addMediaToPlaylist(playlistId, mediaUri)
+            playlistRepository.deletePlaylist(playlist)
         }
     }
 
     fun removeMediaFromPlaylist(playlistId: Long, mediaUri: String) {
         viewModelScope.launch {
-            repository.removeMediaFromPlaylist(playlistId, mediaUri)
+            playlistRepository.removeMediaFromPlaylist(playlistId, mediaUri)
         }
-    }
-
-    fun getMediaUrisForPlaylist(playlistId: Long): Flow<List<String>> {
-        return repository.getMediaUrisForPlaylist(playlistId)
-    }
-}
-
-class PlaylistViewModelFactory(
-    private val repository: PlaylistRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(PlaylistViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return PlaylistViewModel(repository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
