@@ -22,11 +22,9 @@ import com.altron.player.core.data.PlaylistViewModel
 import com.altron.player.core.data.PlaylistViewModelFactory
 import com.altron.player.ui.AltronTheme
 import com.altron.player.ui.components.AltronBottomBar
-import com.altron.player.ui.screens.FolderDetailsScreen
 import com.altron.player.ui.screens.FoldersScreen
 import com.altron.player.ui.screens.HomeScreen
-import com.altron.player.ui.screens.PlaylistsScreen
-import com.altron.player.ui.screens.VideoPlayerScreen
+import com.altron.player.ui.screens.VideoPlayerScreens
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
