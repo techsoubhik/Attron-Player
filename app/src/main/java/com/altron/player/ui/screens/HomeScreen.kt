@@ -20,13 +20,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -35,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -46,223 +46,158 @@ import coil.compose.AsyncImage
 import coil.decode.VideoFrameDecoder
 import coil.request.ImageRequest
 import com.altron.player.core.model.VideoItem
-import com.altron.player.ui.theme.AltronColors
-import com.altron.player.ui.theme.lightGlassSurface
 import java.util.Locale
 
 @Composable
 fun HomeScreen(
-    continueWatching: List<VideoItem>,
-    allVideos: List<VideoItem>,
-    onVideoClick: (VideoItem) -> Unit,
-    onVideoMoreClick: (VideoItem) -> Unit,
-    onSearchClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    onSeeAllContinueClick: () -> Unit = {},
-    onSeeAllVideosClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    videos: List<VideoItem> = emptyList(),
+    onVideoClick: (VideoItem) -> Unit = {},
+    onSearchClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val videoImageLoader = remember(context) {
+    val imageLoader = remember {
         ImageLoader.Builder(context)
-            .components { add(VideoFrameDecoder.Factory()) }
+            .components {
+                add(VideoFrameDecoder.Factory())
+            }
             .build()
     }
 
-    LazyColumn(
-        modifier = modifier
+    Column(
+        modifier = Modifier
             .fillMaxSize()
-            .background(AltronColors.ScreenBackgroundBrush),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        item {
-            HomeTopGlassBar(
-                onSearchClick = onSearchClick,
-                onSettingsClick = onSettingsClick
-            )
-        }
+        HomeTopBar(
+            onSearchClick = onSearchClick,
+            onSettingsClick = onSettingsClick
+        )
 
-        if (continueWatching.isNotEmpty()) {
-            item {
-                SectionHeaderRow(
-                    title = "Continue Watching",
-                    countLabel = null,
-                    actionLabel = "See All >",
-                    onActionClick = onSeeAllContinueClick
+        if (videos.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No videos found",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    Text(
+                        text = "Recent Videos",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
 
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    items(continueWatching, key = { "cw_${it.id}" }) { video ->
-                        ContinueWatchingCard(
-                            video = video,
-                            imageLoader = videoImageLoader,
-                            onClick = { onVideoClick(video) }
-                        )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(videos.take(5)) { video ->
+                            RecentVideoCard(
+                                video = video,
+                                imageLoader = imageLoader,
+                                onClick = { onVideoClick(video) }
+                            )
+                        }
                     }
                 }
+
+                item {
+                    Text(
+                        text = "All Videos",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                    )
+                }
+
+                items(videos) { video ->
+                    VideoListItem(
+                        video = video,
+                        imageLoader = imageLoader,
+                        onClick = { onVideoClick(video) }
+                    )
+                }
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(4.dp))
-            SectionHeaderRow(
-                title = "All Videos",
-                countLabel = "${allVideos.size} items",
-                actionLabel = "See All >",
-                onActionClick = onSeeAllVideosClick
-            )
-        }
-
-        items(allVideos, key = { it.id }) { video ->
-            VideoListCard(
-                video = video,
-                imageLoader = videoImageLoader,
-                onClick = { onVideoClick(video) },
-                onMoreClick = { onVideoMoreClick(video) },
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
         }
     }
 }
 
 @Composable
-private fun HomeTopGlassBar(
+private fun HomeTopBar(
     onSearchClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .lightGlassSurface(
-                shape = RoundedCornerShape(16.dp),
-                backgroundColor = Color(0x2F8F8F8F),
-                elevation = 0.dp
-            )
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(AltronColors.AccentCyan, Color(0xFF6200EE))
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.PlayArrow,
-                contentDescription = "Altron Player Logo",
-                tint = Color.White,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(10.dp))
-
-        Text(
-            text = "Altron Player",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f)
-        )
-
-        CircleGlassIconButton(
-            icon = Icons.Rounded.Search,
-            contentDescription = "Search videos",
-            onClick = onSearchClick
-        )
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        CircleGlassIconButton(
-            icon = Icons.Rounded.Settings,
-            contentDescription = "Settings",
-            onClick = onSettingsClick
-        )
-    }
-}
-
-@Composable
-private fun SectionHeaderRow(
-    title: String,
-    countLabel: String?,
-    actionLabel: String,
-    onActionClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Text(
+            text = "Altron Player",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            if (countLabel != null) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "(${countLabel})",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AltronColors.SecondaryText
+            IconButton(onClick = onSearchClick) {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = "Search",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    imageVector = Icons.Rounded.Settings,
+                    contentDescription = "Settings",
+                    tint = MaterialTheme.colorScheme.onBackground
                 )
             }
         }
-
-        Text(
-            text = actionLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = AltronColors.AccentCyan,
-            modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
-                .clickable { onActionClick() }
-                .padding(horizontal = 6.dp, vertical = 4.dp)
-        )
     }
 }
 
 @Composable
-private fun ContinueWatchingCard(
+private fun RecentVideoCard(
     video: VideoItem,
     imageLoader: ImageLoader,
     onClick: () -> Unit
 ) {
-    Column(
+    val context = LocalContext.current
+
+    Surface(
         modifier = Modifier
-            .width(260.dp)
-            .lightGlassSurface(
-                shape = RoundedCornerShape(12.dp),
-                backgroundColor = Color.White.copy(alpha = 0.05f),
-                elevation = 2.dp
-            )
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
+            .width(200.dp)
+            .height(120.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        color = MaterialTheme.colorScheme.surfaceVariant
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(134.dp)
-                .background(Color(0xFF22222A))
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
+                model = ImageRequest.Builder(context)
                     .data(video.uri)
                     .crossfade(true)
                     .build(),
                 imageLoader = imageLoader,
-                contentDescription = null,
+                contentDescription = video.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
@@ -272,133 +207,123 @@ private fun ContinueWatchingCard(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xCC121216))
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))
                         )
                     )
             )
 
-            Text(
-                text = video.durationFormatted.uppercase(Locale.ROOT),
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.85f),
+            Box(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(8.dp)
-            )
-        }
+                    .align(Alignment.Center)
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.55f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = "Play",
+                    tint = Color.White
+                )
+            }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-        ) {
             Text(
                 text = video.title,
+                style = MaterialTheme.typography.labelLarge,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = video.subtitle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-                color = AltronColors.SecondaryText
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp)
             )
         }
     }
 }
 
 @Composable
-private fun VideoListCard(
+private fun VideoListItem(
     video: VideoItem,
     imageLoader: ImageLoader,
-    onClick: () -> Unit,
-    onMoreClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .lightGlassSurface(
-                shape = RoundedCornerShape(12.dp),
-                backgroundColor = Color.White.copy(alpha = 0.04f),
-                elevation = 2.dp
-            )
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(10.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(width = 110.dp, height = 66.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF22222A))
+                .width(120.dp)
+                .height(72.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
+                model = ImageRequest.Builder(context)
                     .data(video.uri)
                     .crossfade(true)
                     .build(),
                 imageLoader = imageLoader,
-                contentDescription = null,
+                contentDescription = video.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
+            )
+
+            Text(
+                text = formatDuration(video.duration),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(4.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.Black.copy(alpha = 0.7f))
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
             )
         }
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = video.title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = video.subtitle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = formatDuration(video.duration),
                 style = MaterialTheme.typography.bodySmall,
-                color = AltronColors.SecondaryText
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        IconButton(onClick = onMoreClick) {
+        IconButton(onClick = onClick) {
             Icon(
-                imageVector = Icons.Rounded.MoreHoriz,
-                contentDescription = "More options",
-                tint = AltronColors.SecondaryText
+                imageVector = Icons.Rounded.MoreVert,
+                contentDescription = "Options",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
-@Composable
-private fun CircleGlassIconButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier.size(20.dp)
-        )
+private fun formatDuration(durationMs: Long): String {
+    val totalSeconds = durationMs / 1000
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
     }
 }
