@@ -1,4 +1,4 @@
-package com.attron.player.core.data
+package com.altron.player.core.data
 
 import android.content.Context
 import androidx.room.Dao
@@ -39,14 +39,17 @@ interface PlaylistDao {
     @Delete
     suspend fun deletePlaylist(playlist: PlaylistEntity)
 
-    @Query("SELECT * FROM playlists ORDER BY createdAt DESC")
+    @Query("SELECT * FROM playlists ORDER BY name ASC")
     fun getAllPlaylists(): Flow<List<PlaylistEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addMediaToPlaylist(crossRef: PlaylistCrossRef)
 
-    @Query("DELETE FROM playlist_media_cross_ref WHERE playlistId = :playlistId AND mediaUri = :mediaUri")
-    suspend fun removeMediaFromPlaylist(playlistId: Long, mediaUri: String)
+    @Delete
+    suspend fun removeMediaFromPlaylist(crossRef: PlaylistCrossRef)
+
+    @Query("DELETE FROM playlist_media_cross_ref WHERE playlistId = :playlistId")
+    suspend fun removeMediaFromPlaylist(playlistId: Long)
 
     @Query("SELECT mediaUri FROM playlist_media_cross_ref WHERE playlistId = :playlistId ORDER BY addedAt ASC")
     fun getMediaUrisForPlaylist(playlistId: Long): Flow<List<String>>
@@ -70,7 +73,9 @@ abstract class AltronDatabase : RoomDatabase() {
                     context.applicationContext,
                     AltronDatabase::class.java,
                     "altron_player_database"
-                ).build()
+                )
+                .fallbackToDestructiveMigration()
+                .build()
                 INSTANCE = instance
                 instance
             }
