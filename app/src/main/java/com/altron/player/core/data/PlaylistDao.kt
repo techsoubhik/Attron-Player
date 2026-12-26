@@ -5,7 +5,8 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.altron.player.core.model.PlayListItem
+import androidx.room.Update
+import com.altron.player.core.model.Playlist
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -15,8 +16,12 @@ interface PlaylistDao {
     fun getAllPlaylists(): Flow<List<Playlist>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun createPlaylist(playlist: Playlist): Long
+    suspend fun insertPlaylist(playlist: Playlist): Long
+
+    @Update
+    suspend fun updatePlaylist(playlist: Playlist)
 
     @Delete
     suspend fun deletePlaylist(playlist: Playlist)
+
 }
