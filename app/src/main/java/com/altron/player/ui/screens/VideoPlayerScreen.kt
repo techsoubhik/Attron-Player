@@ -62,6 +62,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
+import java.util.Locale
 
 @Composable
 fun VideoPlayerScreen(
@@ -304,7 +305,7 @@ fun VideoPlayerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = formatDuration(currentPosition),
+                            text = formatVideoDuration(currentPosition),
                             color = Color.White,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -333,7 +334,7 @@ fun VideoPlayerScreen(
                                 .padding(horizontal = 8.dp)
                         )
                         Text(
-                            text = formatDuration(totalDuration),
+                            text = formatVideoDuration(totalDuration),
                             color = Color.White,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -366,14 +367,14 @@ fun VideoPlayerScreen(
     }
 }
 
-private fun formatDuration(durationMs: Long): String {
+private fun formatVideoDuration(durationMs: Long): String {
     val totalSeconds = (durationMs / 1000L).coerceAtLeast(0L)
     val hours = totalSeconds / 3600L
     val minutes = (totalSeconds % 3600L) / 60L
     val seconds = totalSeconds % 60L
     return if (hours > 0L) {
-        String.format("%d:%02d:%02d", hours, minutes, seconds)
+        String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
     } else {
-        String.format("%02d:%02d", minutes, seconds)
+        String.format(Locale.US, "%02d:%02d", minutes, seconds)
     }
 }
