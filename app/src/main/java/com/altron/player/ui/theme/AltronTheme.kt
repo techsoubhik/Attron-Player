@@ -1,5 +1,5 @@
-package com.altron.player.ui.theme
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -9,7 +9,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -45,6 +47,25 @@ val AltronTypography = Typography(
         letterSpacing = 0.5.sp
     )
 )
+
+object AltronColors {
+    val AccentCyan = Color(0xFF03DAC6)
+    val ScreenBackgroundBrush = Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFF1E1E24),
+            Color(0xFF121216)
+        )
+    )
+}
+
+fun Modifier.lightGlassSurface(
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(16.dp),
+    backgroundColor: Color = Color.White.copy(alpha = 0.08f),
+    elevation: Dp = 8.dp
+): Modifier = this
+    .shadow(elevation = elevation, shape = shape)
+    .clip(shape)
+    .background(backgroundColor)
 
 @Composable
 fun AltronTheme(
