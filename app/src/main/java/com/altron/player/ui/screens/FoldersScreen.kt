@@ -12,371 +12,172 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import coil.ImageLoader
-import coil.compose.AsyncImage
-import coil.decode.VideoFrameDecoder
-import coil.request.ImageRequest
-import coil.request.videoFrameMillis
 import com.altron.player.core.model.VideoFolder
 import com.altron.player.ui.theme.AltronColors
 import com.altron.player.ui.theme.lightGlassSurface
+import java.util.Locale
 
 @Composable
 fun FoldersScreen(
-    folders: List<VideoFolder>,
-    onFolderClick: (VideoFolder) -> Unit,
-    onSearchClick: () -> Unit,
-    onCreatePlaylistClick: () -> Unit,
-    modifier: Modifier = Modifier
+    folders: List<VideoFolder> = emptyList(),
+    onFolderClick: (VideoFolder) -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val videoImageLoader = remember(context) {
-        ImageLoader.Builder(context)
-            .components { add(VideoFrameDecoder.Factory()) }
-            .build()
-    }
-
-    var selectedSegment by remember { mutableIntStateOf(0) }
-    val maxFolderBytes = remember(folders) {
-        folders.maxOfOrNull { it.totalSizeBytes }?.coerceAtLeast(1L) ?: 1L
-    }
-
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(AltronColors.ScreenBackgroundBrush)
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 14.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (selectedSegment == 0) "Folders" else "Playlists",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(
-                    onClick = onSearchClick,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .lightGlassSurface(
-                            shape = CircleShape,
-                            backgroundColor = Color(0xF2FFFFFF),
-                            elevation = 4.dp
-                        )
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = "Search folders",
-                        tint = AltronColors.PrimaryText,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            SegmentedGlassToggle(
-                options = listOf("Folders", "Playlists"),
-                selectedIndex = selectedSegment,
-                onOptionSelected = { selectedSegment = it },
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            if (selectedSegment == 0) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(
-                        start = 20.dp,
-                        end = 20.dp,
-                        bottom = 112.dp
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    itemsIndexed(folders, key = { _, folder -> folder.id }) { index, folder ->
-                        val pastelColor = AltronColors.FolderPastels[index % AltronColors.FolderPastels.size]
-                        val sizeFraction = (folder.totalSizeBytes.toFloat() / maxFolderBytes.toFloat())
-                            .coerceIn(0.15f, 1f)
-
-                        PastelFolderCard(
-                            folder = folder,
-                            pastelColor = pastelColor,
-                            sizeFraction = sizeFraction,
-                            imageLoader = videoImageLoader,
-                            onClick = { onFolderClick(folder) }
-                        )
-                    }
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(bottom = 100.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Tap + to create your first playlist",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-        }
-
-        FloatingActionButton(
-            onClick = onCreatePlaylistClick,
-            shape = CircleShape,
-            containerColor = AltronColors.AccentPurple,
-            contentColor = Color.White,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 24.dp, bottom = 98.dp)
-                .size(56.dp)
-                .shadow(12.dp, CircleShape, ambientColor = AltronColors.AccentPurple)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = "Create playlist",
-                modifier = Modifier.size(28.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SegmentedGlassToggle(
-    options: List<String>,
-    selectedIndex: Int,
-    onOptionSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFE2E6F5))
-            .padding(4.dp)
-    ) {
-        options.forEachIndexed { index, label ->
-            val selected = index == selectedIndex
+        if (folders.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .then(
-                        if (selected) {
-                            Modifier
-                                .shadow(4.dp, RoundedCornerShape(12.dp))
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
-                        } else {
-                            Modifier.clip(RoundedCornerShape(12.dp))
-                        }
-                    )
-                    .clickable { onOptionSelected(index) },
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = label,
-                    color = if (selected) AltronColors.PrimaryText else AltronColors.SecondaryText,
-                    fontSize = 14.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                    text = "No folders found",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item {
+                    Text(
+                        text = "Video Folders",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+
+                items(folders, key = { it.bucketId }) { folder ->
+                    FolderItem(
+                        folder = folder,
+                        onClick = { onFolderClick(folder) }
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PastelFolderCard(
+private fun FolderItem(
     folder: VideoFolder,
-    pastelColor: Color,
-    sizeFraction: Float,
-    imageLoader: ImageLoader,
     onClick: () -> Unit
 ) {
-    val context = LocalContext.current
-
-    Column(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(16.dp)
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(92.dp)
+                .border(
+                    width = 1.dp,
+                    color = lightGlassSurface,
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(end = 20.dp)
-                    .fillMaxWidth()
-                    .height(66.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF475569))
-                    .border(1.dp, Color.White, RoundedCornerShape(14.dp))
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 8.dp, start = 8.dp, end = 10.dp)
-                    .fillMaxWidth()
-                    .height(70.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF334155))
-                    .border(1.dp, Color.White, RoundedCornerShape(14.dp))
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(start = 16.dp)
-                    .fillMaxWidth()
-                    .height(74.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF1E293B), Color(0xFF3B4D73))
-                        )
-                    )
-                    .border(1.5.dp, Color.White, RoundedCornerShape(14.dp))
-            ) {
-                if (folder.latestVideoUri != null) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(folder.latestVideoUri)
-                            .videoFrameMillis(1000L)
-                            .crossfade(true)
-                            .build(),
-                        imageLoader = imageLoader,
-                        contentDescription = folder.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .offset(y = (-14).dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 14.dp)
-                    .lightGlassSurface(
-                        shape = RoundedCornerShape(20.dp),
-                        backgroundColor = pastelColor,
-                        borderColor = Color(0xCCFFFFFF),
-                        elevation = 6.dp
-                    )
-                    .padding(start = 14.dp, end = 14.dp, top = 22.dp, bottom = 14.dp)
-            ) {
-                Text(
-                    text = folder.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${folder.videoCount} Videos",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 12.sp
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = formatFileSize(folder.totalSizeBytes),
-                        color = AltronColors.PrimaryText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(5.dp)
-                            .clip(CircleShape)
-                            .background(Color(0x66FFFFFF))
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(sizeFraction)
-                                .height(5.dp)
-                                .clip(CircleShape)
-                                .background(AltronColors.AccentIndigo)
-                        )
-                    }
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .padding(start = 10.dp)
-                    .size(34.dp)
-                    .lightGlassSurface(
-                        shape = CircleShape,
-                        backgroundColor = Color.White,
-                        elevation = 4.dp
-                    ),
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(AltronColors.surfaceBorder),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.FolderOpen,
-                    contentDescription = folder.name,
-                    tint = AltronColors.PrimaryText,
-                    modifier = Modifier.size(18.dp)
+                    imageVector = Icons.Rounded.Folder,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = folder.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "${folder.videoCount} ${if (folder.videoCount == 1) "video" else "videos"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Text(
+                        text = "•",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Text(
+                        text = formatFilesize(folder.totalSize),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            IconButton(onClick = onClick) {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = "Options",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
+}
+
+private fun formatFilesize(sizeBytes: Long): String {
+    val kb = sizeBytes / 1024
+    if (kb < 1024) return "$kb KB"
+    val mb = kb / 1024.0
+    return String.format(Locale.getDefault(), "%.2f MB", mb)
 }
