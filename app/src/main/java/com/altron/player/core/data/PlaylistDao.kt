@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PlaylistDao {
 
-    @Query("SELECT * FROM playlists ORDER BY isCustom DESC, name ASC")
+    @Query("SELECT * FROM playlists ORDER BY createdAt DESC")
     fun getAllPlaylists(): Flow<List<Playlist>>
 
     @Query("SELECT * FROM playlists WHERE id = :playlistId")
-    suspend fun getPlaylistById(playlistId: Long): Playlist?
+    fun getPlaylistById(playlistId: Long): Flow<Playlist?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylist(playlist: Playlist): Long
