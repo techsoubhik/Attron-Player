@@ -1,13 +1,13 @@
 package com.altron.player.core.model
 
 import android.net.Uri
-import androidx.media3.common.Player
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-/**
- * Represents a local video file indexed from Android MediaStore.
- */
+@Entity(tableName = "video_items")
 data class VideoItem(
-    val id: Long,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
     val uri: Uri,
     val title: String,
     val displayName: String,
@@ -21,58 +21,4 @@ data class VideoItem(
     val dateAddedSeconds: Long,
     val dateModifiedSeconds: Long,
     val lastPositionMs: Long = 0L
-)
-
-/**
- * Represents a directory bucket containing one or more local videos.
- */
-data class VideoFolder(
-    val id: String,
-    val name: String,
-    val videoCount: Int,
-    val totalSizeBytes: Long,
-    val latestVideoUri: Uri?
-)
-
-/**
- * Represents a selectable audio or subtitle track inside the current media item.
- */
-data class MediaTrackInfo(
-    val groupIndex: Int,
-    val trackIndex: Int,
-    val label: String,
-    val language: String?,
-    val isSelected: Boolean
-)
-
-/**
- * Supported video surface scaling modes.
- */
-enum class PlayerResizeMode {
-    FIT,
-    FILL,
-    ZOOM,
-    FIXED_WIDTH,
-    FIXED_HEIGHT
-}
-
-/**
- * Reactive snapshot of the Media3 player state exposed to the UI layer.
- */
-data class PlaybackState(
-    val isPlaying: Boolean = false,
-    val isBuffering: Boolean = false,
-    val isEnded: Boolean = false,
-    val currentMediaId: String? = null,
-    val currentTitle: String = "",
-    val currentPositionMs: Long = 0L,
-    val durationMs: Long = 0L,
-    val bufferedPositionMs: Long = 0L,
-    val playbackSpeed: Float = 1.0f,
-    val repeatMode: Int = Player.REPEAT_MODE_OFF,
-    val isShuffleEnabled: Boolean = false,
-    val resizeMode: PlayerResizeMode = PlayerResizeMode.FIT,
-    val audioTracks: List<MediaTrackInfo> = emptyList(),
-    val subtitleTracks: List<MediaTrackInfo> = emptyList(),
-    val errorMessage: String? = null
 )
