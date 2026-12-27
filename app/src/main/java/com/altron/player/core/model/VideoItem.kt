@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 data class VideoItem(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    val uri: Uri,
+    val uriString: String,
     val title: String,
     val displayName: String,
     val durationMs: Long,
@@ -21,4 +21,7 @@ data class VideoItem(
     val dateAddedSeconds: Long,
     val dateModifiedSeconds: Long,
     val lastPositionMs: Long = 0L
-)
+) {
+    val uri: Uri
+        get() = Uri.parse(uriString)
+}
